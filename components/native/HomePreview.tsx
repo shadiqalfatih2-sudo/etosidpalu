@@ -228,12 +228,14 @@ export function NativeHomePreview({
   awardees,
   publications,
   stats,
+  degraded = false,
 }: {
   heroes: NativeHero[];
   programs: NativeProgram[];
   awardees: NativeAwardee[];
   publications: NativePublication[];
   stats: NativeHomeStats;
+  degraded?: boolean;
 }) {
   const aboutVisual = heroes[0]?.photo || programs.find((item) => item.preview)?.preview || awardees.find((item) => item.photo)?.photo || '';
 
@@ -242,7 +244,7 @@ export function NativeHomePreview({
       <HomepageMotion />
       <SiteHeader />
       <HeroSlider heroes={heroes} />
-      <ImpactStrip stats={stats} />
+      {degraded ? <p className="etos-home-data-notice" role="status">Sebagian informasi sedang tidak tersedia. Silakan coba lagi nanti.</p> : <ImpactStrip stats={stats} />}
       <About visual={aboutVisual} />
       <ProgramPartner />
       <HomeDirectories programs={programs} awardees={awardees} />

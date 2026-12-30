@@ -145,31 +145,31 @@ function mapArticle(row: Record<string, any>, full = false): NativePublication |
   };
 }
 
-const getNativeHomeDataCached = unstable_cache(
-  async () => {
-    const db = supabaseServer();
-    const [
-      { data: heroRows, error: heroError },
-      { data: programRows, error: programError },
-      { data: programPhotoRows, error: programPhotoError },
-      { data: awardeeRows, error: awardeeError },
-      { data: newsRows, error: newsError },
-      { data: articleRows, error: articleError },
-    ] = await Promise.all([
-      db.from('hero_slides').select('id,title,subtitle,photo_url,photo_position,display_mode,link_url,status,sort_order').order('sort_order'),
-      db.from('programs').select('id,name,category,summary,description,preview_url,icon,status,sort_order').order('sort_order'),
-      db.from('program_photos').select('id,program_id,photo_url,caption,photo_position,sort_order,status').order('sort_order'),
-      db.from('awardees').select('id,name,cohort,study_program,university,profile_summary,photo_url,photo_position,display_status,awardee_status,portfolio_url,sort_order').order('sort_order'),
-      db.from('news').select('id,title,slug,content_html,thumbnail_url,published_at,created_at,status').order('published_at', { ascending: false }),
-      db.from('articles').select('id,title,slug,content_html,thumbnail_url,published_at,created_at,status').eq('status', 'Approved').order('published_at', { ascending: false }),
-    ]);
+// Cache each successful query independently; failed reads never enter this cache.
+const cachedHomeRows = unstable_cache(
+  async (table: string, columns: string, order: string, ascending = true, approved = false) => {
+    let query = supabaseServer().from(table).select(columns).order(order, { ascending });
+    if (approved) query = query.eq('status', 'Approved');
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data || []) as unknown as Record<string, any>[];
+  },
+  ['native-home-rows-v1'],
+  { revalidate: 300, tags: ['public-home'] },
+);
 
-    if (heroError) throw heroError;
-    if (programError) throw programError;
-    if (programPhotoError) throw programPhotoError;
-    if (awardeeError) throw awardeeError;
-    if (newsError) throw newsError;
-    if (articleError) throw articleError;
+export async function getNativeHomeData() {
+    const results = await Promise.allSettled([
+      cachedHomeRows('hero_slides','id,title,subtitle,photo_url,photo_position,display_mode,link_url,status,sort_order','sort_order'),
+      cachedHomeRows('programs','id,name,category,summary,description,preview_url,icon,status,sort_order','sort_order'),
+      cachedHomeRows('program_photos','id,program_id,photo_url,caption,photo_position,sort_order,status','sort_order'),
+      cachedHomeRows('awardees','id,name,cohort,study_program,university,profile_summary,photo_url,photo_position,display_status,awardee_status,portfolio_url,sort_order','sort_order'),
+      cachedHomeRows('news','id,title,slug,content_html,thumbnail_url,published_at,created_at,status','published_at',false),
+      cachedHomeRows('articles','id,title,slug,content_html,thumbnail_url,published_at,created_at,status','published_at',false,true),
+    ]);
+    const degraded = results.some(result => result.status === 'rejected');
+    if (degraded) console.warn('ETOS: partial homepage data unavailable');
+    const [heroRows, programRows, programPhotoRows, awardeeRows, newsRows, articleRows] = results.map(result => result.status === 'fulfilled' ? result.value : []);
 
     const photosByProgram = new Map<string, NativeProgramPhoto[]>();
     for (const row of programPhotoRows || []) {
@@ -249,14 +249,8 @@ const getNativeHomeDataCached = unstable_cache(
       awardees,
       publications: publications.slice(0, 6),
       stats,
+      degraded,
     };
-  },
-  ['native-home-v5'],
-  { revalidate: 300, tags: ['public-home'] },
-);
-
-export async function getNativeHomeData() {
-  return getNativeHomeDataCached();
 }
 
 const getNativePublicationDetailCached = unstable_cache(

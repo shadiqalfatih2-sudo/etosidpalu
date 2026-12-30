@@ -20,3 +20,4 @@
 }
 @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto!important; } .native-home-2026 .etos-site-header { transition:none; } }
+.etos-home-data-notice { margin: 16px var(--etos-inline); padding: 12px 18px; background:#edf4ed; color:#234b35; border-radius:10px; font-size:14px; }
