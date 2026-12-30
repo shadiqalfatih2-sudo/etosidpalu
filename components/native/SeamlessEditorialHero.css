@@ -14,13 +14,13 @@
 .etos-signature-secondary { border: 1px solid #b9d0be; color: #23563b; background: #fff; }
 .etos-signature-secondary:hover { background: #e8f2e8; }
 .etos-signature-actions a:focus-visible,.etos-signature-nav button:focus-visible { outline: 3px solid #438657; outline-offset: 3px; }
-.etos-signature-visual { position: absolute; inset: 0 0 55px; overflow: hidden; pointer-events: none; perspective: 1200px; }
-.etos-signature-photo { position: absolute; width: 43%; height: 46%; left: 50%; top: 72%; border-radius: 22px; overflow: hidden; background: #dce8db; box-shadow: 0 14px 36px #173d2c20; opacity: 0; transform: translate3d(-50%,-50%,0) scale(.8); transition: transform .85s cubic-bezier(.22,.7,.22,1),opacity .65s ease, width .85s cubic-bezier(.22,.7,.22,1),height .85s cubic-bezier(.22,.7,.22,1); }
+.etos-signature-visual { position: relative; grid-row: 2; overflow: visible; pointer-events: none; perspective: 1200px; }
+.etos-signature-photo { position: absolute; width: 43%; height: 100%; left: 50%; top: 50%; border-radius: 22px; overflow: hidden; background: #dce8db; box-shadow: 0 14px 36px #173d2c20; opacity: 0; transform: translate3d(-50%,-50%,0) scale(.8); transition: transform .85s cubic-bezier(.22,.7,.22,1),opacity .65s ease; }
 .etos-signature-photo img { width: 100%; height: 100%; display: block; }
 .etos-signature-photo[data-slot="center"] { opacity: 1; z-index: 2; transform: translate3d(-50%,-50%,0) scale(1); }
-.etos-signature-photo[data-slot="left"],.etos-signature-photo[data-slot="right"] { width: 26%; height: 55%; opacity: .83; z-index: 1; }
-.etos-signature-photo[data-slot="left"] { transform: translate3d(-175%,-74%,0) rotateY(25deg) rotateZ(-7deg); }
-.etos-signature-photo[data-slot="right"] { transform: translate3d(75%,-74%,0) rotateY(-25deg) rotateZ(7deg); }
+.etos-signature-photo[data-slot="left"],.etos-signature-photo[data-slot="right"] { width: 26%; height: 145%; opacity: .83; z-index: 1; }
+.etos-signature-photo[data-slot="left"] { transform: translate3d(-175%,-70%,0) rotateY(25deg) rotateZ(-7deg); }
+.etos-signature-photo[data-slot="right"] { transform: translate3d(75%,-70%,0) rotateY(-25deg) rotateZ(7deg); }
 .etos-signature-feather { position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg,transparent 0%,#f7f9f500 12%,#f7f9f5b0 26%,transparent 33%,transparent 67%,#f7f9f5b0 74%,transparent 88%),linear-gradient(0deg,#f6f8f4 0%,transparent 15%,transparent 55%,#f7f9f5 94%); pointer-events:none; }
 .etos-signature-nav { grid-row: 3; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .etos-signature-progress { display: flex; align-items: center; gap: 4px; }
@@ -51,6 +51,8 @@
 @media(prefers-reduced-motion:reduce) {
  .etos-signature-photo,.etos-signature-actions a { transition: none; }
  .etos-signature-visual,.etos-signature-dynamic,.etos-signature-progress-fill { animation: none; }
- .etos-signature-photo[data-slot="left"] { transform:translate3d(-175%,-74%,0); }
- .etos-signature-photo[data-slot="right"] { transform:translate3d(75%,-74%,0); }
+ .etos-signature-photo[data-slot="left"] { transform:translate3d(-175%,-70%,0); }
+ .etos-signature-photo[data-slot="right"] { transform:translate3d(75%,-70%,0); }
 }
+
+@media(max-width:759px) and (prefers-reduced-motion:reduce){ .etos-signature-photo[data-slot="left"]{transform:translate3d(-183%,-50%,0)} .etos-signature-photo[data-slot="right"]{transform:translate3d(83%,-50%,0)} }
