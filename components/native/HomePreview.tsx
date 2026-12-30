@@ -43,10 +43,10 @@ export function SiteHeader() {
 
       <nav className={`${styles.nav} etos-desktop-nav`} aria-label="Navigasi utama">
         <a href="/" data-etos-section-target="beranda">Beranda</a>
-        <a href="/" data-etos-section-target="tentang">Tentang</a>
-        <a href="/" data-etos-section-target="program">Program</a>
-        <a href="/" data-etos-section-target="awardee">Awardee</a>
-        <a href="/" data-etos-section-target="publikasi">Publikasi</a>
+        <a href="/#tentang" data-etos-section-target="tentang">Tentang</a>
+        <a href="/#program" data-etos-section-target="program">Program</a>
+        <a href="/#awardee" data-etos-section-target="awardee">Awardee</a>
+        <a href="/#publikasi" data-etos-section-target="publikasi">Publikasi</a>
       </nav>
 
       <div className={`${styles.actions} etos-header-actions`}>
@@ -123,7 +123,7 @@ function About({ visual }: { visual: string }) {
             </article>
           </div>
 
-          <a className="etos-inline-link" href="/" data-etos-section-target="program">Jelajahi ekosistem pembinaan <span>→</span></a>
+          <a className="etos-inline-link" href="/#program" data-etos-section-target="program">Jelajahi ekosistem pembinaan <span>→</span></a>
         </div>
       </div>
     </section>
@@ -132,7 +132,7 @@ function About({ visual }: { visual: string }) {
 
 function Publications({ publications }: { publications: NativePublication[] }) {
   const cards = publications.slice(0, 3);
-  if (!cards.length) return null;
+
 
   return (
     <section className={`${styles.publicationSection} etos-publication-section`} id="publikasi">
@@ -144,6 +144,7 @@ function Publications({ publications }: { publications: NativePublication[] }) {
         <span className="etos-section-caption">Pembaruan terbaru dari ekosistem Etos ID Palu</span>
       </div>
 
+      {!cards.length ? <p className="etos-awardee-empty">Belum ada publikasi yang dapat ditampilkan.</p> : null}
       <div className="etos-publication-grid" data-etos-stagger="publication-grid">
         {cards.map((item) => (
           <Link href={publicationHref(item)} className="etos-publication-card etos-living-publication" key={`${item.kind}-${item.id}`} data-etos-reveal="media" prefetch>
@@ -198,10 +199,10 @@ export function Footer() {
       <div className="etos-footer-group">
         <strong>Navigasi</strong>
         <div className={styles.footerLinks}>
-          <a href="/" data-etos-section-target="tentang">Tentang</a>
-          <a href="/" data-etos-section-target="program">Program</a>
-          <a href="/" data-etos-section-target="awardee">Awardee</a>
-          <a href="/" data-etos-section-target="publikasi">Publikasi</a>
+          <a href="/#tentang" data-etos-section-target="tentang">Tentang</a>
+          <a href="/#program" data-etos-section-target="program">Program</a>
+          <a href="/#awardee" data-etos-section-target="awardee">Awardee</a>
+          <a href="/#publikasi" data-etos-section-target="publikasi">Publikasi</a>
           <Link href="/cerita-dampak">Cerita Dampak</Link>
         </div>
       </div>

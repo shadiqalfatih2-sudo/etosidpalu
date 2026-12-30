@@ -39,11 +39,12 @@ export function MobileMenu() {
       </summary>
       <nav className="etos-mobile-menu-panel" aria-label="Navigasi mobile">
         <a href="/" data-etos-section-target="beranda" onClick={closeMenu}>Beranda</a>
-        <a href="/" data-etos-section-target="tentang" onClick={closeMenu}>Tentang</a>
-        <a href="/" data-etos-section-target="program" onClick={closeMenu}>Program</a>
-        <a href="/" data-etos-section-target="awardee" onClick={closeMenu}>Awardee</a>
-        <a href="/" data-etos-section-target="publikasi" onClick={closeMenu}>Berita &amp; Opini</a>
+        <a href="/#tentang" data-etos-section-target="tentang" onClick={closeMenu}>Tentang</a>
+        <a href="/#program" data-etos-section-target="program" onClick={closeMenu}>Program</a>
+        <a href="/#awardee" data-etos-section-target="awardee" onClick={closeMenu}>Awardee</a>
+        <a href="/#publikasi" data-etos-section-target="publikasi" onClick={closeMenu}>Berita &amp; Opini</a>
         <Link href="/kirim-tulisan" onClick={closeMenu}>Kirim Tulisan</Link>
+        <Link href="/admin" onClick={closeMenu}>Admin</Link>
       </nav>
     </details>
   );

@@ -1,0 +1,22 @@
+/* Scoped refinements for the current public homepage. */
+.native-home-2026 .etos-site-header {
+  background: rgba(247,250,245,.76)!important;
+  backdrop-filter: blur(14px) saturate(125%)!important;
+  -webkit-backdrop-filter: blur(14px) saturate(125%)!important;
+  transition: background .25s ease,box-shadow .25s ease;
+}
+.etos-page-scrolled .native-home-2026 .etos-site-header {
+  background: rgba(255,255,255,.96)!important;
+  box-shadow: 0 6px 20px rgba(24,69,47,.08)!important;
+}
+.native-home-2026 :is(.etos-program-editorial-card,.etos-home-awardee-card,.etos-publication-card) { min-width: 0; }
+.native-home-2026 :is(.etos-program-editorial-card,.etos-home-awardee-card,.etos-publication-card) h3 { overflow-wrap: anywhere; }
+.native-home-2026 :is(.etos-program-editorial-card,.etos-home-awardee-card,.etos-publication-card):focus-visible { outline: 2px solid #357b50!important; outline-offset: 4px; }
+.native-home-2026 .etos-home-program-image { aspect-ratio: 16/10; height:auto!important; }
+.native-home-2026 .etos-home-awardee-image { aspect-ratio: 4/5; height:auto!important; }
+.native-home-2026 .etos-publication-image { aspect-ratio: 16/10; height:auto!important; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .native-home-2026 :is(.etos-program-editorial-card,.etos-home-awardee-card,.etos-publication-card).is-revealed:hover { transform:translateY(-3px)!important; }
+}
+@media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto!important; } .native-home-2026 .etos-site-header { transition:none; } }

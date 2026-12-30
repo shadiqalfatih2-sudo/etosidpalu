@@ -22,6 +22,9 @@ export function HomepageMotion() {
     };
 
     applyStagger();
+    const syncHeader = () => root.classList.toggle('etos-page-scrolled', window.scrollY > 16);
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
     const initialItems = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
 
     if (prefersReducedMotion) {
@@ -41,10 +44,13 @@ export function HomepageMotion() {
 
       return () => {
         reducedMutation.disconnect();
+        window.removeEventListener('scroll', syncHeader);
+        root.classList.remove('etos-page-scrolled');
         root.classList.remove('etos-motion-reduced');
       };
     }
 
+    if (!('IntersectionObserver' in window)) return () => { window.removeEventListener('scroll', syncHeader); root.classList.remove('etos-page-scrolled'); };
     root.classList.add('etos-motion-ready');
 
     const observer = new IntersectionObserver(
@@ -97,6 +103,8 @@ export function HomepageMotion() {
     return () => {
       window.cancelAnimationFrame(firstFrame);
       mutationObserver.disconnect();
+      window.removeEventListener('scroll', syncHeader);
+      root.classList.remove('etos-page-scrolled');
       observer.disconnect();
       root.classList.remove('etos-motion-ready');
     };

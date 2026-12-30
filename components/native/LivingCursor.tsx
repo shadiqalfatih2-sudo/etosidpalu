@@ -59,7 +59,11 @@ export function LivingCursor() {
       dotY += (y - dotY) * .52;
       ring.style.transform = `translate3d(${px}px,${py}px,0) translate(-50%,-50%)`;
       dot.style.transform = `translate3d(${dotX}px,${dotY}px,0) translate(-50%,-50%)`;
-      raf = window.requestAnimationFrame(draw);
+      if (Math.abs(x-px)+Math.abs(y-py)+Math.abs(x-dotX)+Math.abs(y-dotY) > .25) {
+        raf = window.requestAnimationFrame(draw);
+      } else {
+        following = false; raf = 0;
+      }
     };
 
     const onMove = (event: PointerEvent) => {
