@@ -26,6 +26,7 @@ import './final-interaction-rebuild-2026.css';
 import './etos-living-interaction.css';
 // Four About ETOS cards: smooth pointer-origin interaction (last cascade layer).
 import './etos-living-interaction-v2.css';
+import './homepage-motion-refinement.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.etosidpalu.com'),

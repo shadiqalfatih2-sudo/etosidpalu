@@ -30,7 +30,7 @@ export function NewsIndex({ news }: { news: NativePublication[] }) {
       <SiteHeader />
 
       <section className="etos-news-index-shell">
-        <a href="/" data-etos-section-target="publikasi" className="etos-news-index-back">
+        <a href="/#publikasi" data-etos-section-target="publikasi" className="etos-news-index-back">
           ← Kembali ke Berita &amp; Opini
         </a>
 

@@ -136,16 +136,19 @@ function AwardeeDrawer({ awardee, onClose }: { awardee: NativeAwardee; onClose: 
 function DetailDrawer({ state, onClose }: { state: DrawerState; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const opener = useRef<HTMLElement | null>(null);
 
   const closeWithMotion = useCallback(() => {
     if (closing) return;
     setClosing(true);
-    window.setTimeout(() => {
+    closeTimer.current = window.setTimeout(() => {
       const dialog = dialogRef.current;
       if (dialog?.open) dialog.close();
       setClosing(false);
       onClose();
-    }, 180);
+      opener.current?.focus({ preventScroll: true });
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
   }, [closing, onClose]);
 
   useEffect(() => {
@@ -154,6 +157,7 @@ function DetailDrawer({ state, onClose }: { state: DrawerState; onClose: () => v
     if (!dialog) return;
 
     setClosing(false);
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousBodyOverflow = document.body.style.overflow;
     const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -168,6 +172,7 @@ function DetailDrawer({ state, onClose }: { state: DrawerState; onClose: () => v
     }
 
     return () => {
+      if (closeTimer.current !== undefined) window.clearTimeout(closeTimer.current);
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousRootOverflow;
       if (dialog.open) dialog.close();
@@ -272,6 +277,7 @@ export function HomeDirectories({ programs, awardees }: { programs: NativeProgra
           <p>Setiap program dirancang sebagai bagian dari satu perjalanan pembinaan: ringkas dalam tampilan, kuat dalam pengalaman, dan terhubung dengan kebutuhan awardee.</p>
         </div>
 
+        {!programs.length ? <p className="etos-awardee-empty">Belum ada program yang dapat ditampilkan.</p> : null}
         <div className={`${homeStyles.programGrid} etos-home-program-grid etos-program-grid-v3`} data-etos-stagger="program-grid">
           {visiblePrograms.map((program, index) => {
             const category = cleanText(program.category || 'Program Pembinaan');
@@ -330,7 +336,7 @@ export function HomeDirectories({ programs, awardees }: { programs: NativeProgra
             <span className="etos-awardee-results">{filteredAwardees.length} profil</span>
           </div>
         ) : null}
-        {showAllAwardees && !visibleAwardees.length ? <p className="etos-awardee-empty">Tidak ada awardee yang cocok dengan pencarian.</p> : null}
+        {!visibleAwardees.length ? <p className="etos-awardee-empty">Tidak ada awardee yang cocok dengan pencarian.</p> : null}
         <div className={`${homeStyles.awardeeGrid} etos-home-awardee-grid`} data-etos-stagger="awardee-grid">
           {visibleAwardees.map((awardee) => {
             const detailLine = [awardee.studyProgram, awardee.university]

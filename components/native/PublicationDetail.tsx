@@ -29,6 +29,8 @@ function cleanArticleHtml(value: string) {
       iframe: ['src', 'title', 'width', 'height', 'allow', 'allowfullscreen'],
     },
     allowedSchemes: ['http', 'https', 'mailto'],
+    allowedIframeHostnames: ['www.youtube.com', 'www.youtube-nocookie.com', 'player.vimeo.com'],
+    allowIframeRelativeUrls: false,
   });
 }
 
@@ -122,7 +124,7 @@ export function NativePublicationDetailView({ detail, related }: { detail: Nativ
             {detail.kind === 'Berita' ? (
               <Link href="/berita" className={styles.more} prefetch>Lihat semua berita →</Link>
             ) : (
-              <Link href="/" data-etos-section-target="publikasi" className={styles.more}>Lihat semua publikasi →</Link>
+              <Link href="/#publikasi" data-etos-section-target="publikasi" className={styles.more}>Lihat semua publikasi →</Link>
             )}
           </aside>
         </div>

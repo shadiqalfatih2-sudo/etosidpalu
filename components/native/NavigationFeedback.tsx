@@ -6,7 +6,6 @@ import { usePathname, useRouter } from 'next/navigation';
 const SECTION_TARGET_KEY = 'etos:section-target';
 const RETURN_KEY = 'etos:publication-return';
 const RESTORE_KEY = 'etos:restore-scroll';
-const SECTION_LINK_SELECTOR = 'a[href^="/#"], a[href^="#"]';
 
 function parseStored<T>(key: string): T | null {
   try {
@@ -26,35 +25,6 @@ export function NavigationFeedback() {
   useEffect(() => {
     pendingRef.current = pending;
   }, [pending]);
-
-  useEffect(() => {
-    const normalizeAnchor = (anchor: HTMLAnchorElement) => {
-      const rawHref = anchor.getAttribute('href') || '';
-      if (!rawHref.startsWith('/#') && !rawHref.startsWith('#')) return;
-      try {
-        const url = new URL(rawHref, window.location.href);
-        const target = decodeURIComponent(url.hash.replace(/^#/, ''));
-        if (!target) return;
-        anchor.dataset.etosSectionTarget = target;
-        anchor.setAttribute('href', '/');
-      } catch {
-        // Ignore malformed anchors.
-      }
-    };
-
-    document.querySelectorAll<HTMLAnchorElement>(SECTION_LINK_SELECTOR).forEach(normalizeAnchor);
-    const observer = new MutationObserver((records) => {
-      records.forEach((record) => {
-        record.addedNodes.forEach((node) => {
-          if (!(node instanceof Element)) return;
-          if (node.matches('a')) normalizeAnchor(node as HTMLAnchorElement);
-          node.querySelectorAll<HTMLAnchorElement>(SECTION_LINK_SELECTOR).forEach(normalizeAnchor);
-        });
-      });
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, [pathname]);
 
   useEffect(() => {
     const onIntent = (event: Event) => {
@@ -120,16 +90,10 @@ export function NavigationFeedback() {
       }
 
       const sectionTarget = anchor.dataset.etosSectionTarget;
-      if (sectionTarget) {
+      if (sectionTarget && pathname === '/' && sectionTarget === 'beranda') {
         event.preventDefault();
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (pathname === '/') {
-          scrollToSection(sectionTarget, reduceMotion ? 'auto' : 'smooth');
-        } else {
-          window.sessionStorage.setItem(SECTION_TARGET_KEY, sectionTarget);
-          setPending(true);
-          router.push('/', { scroll: false });
-        }
+        if (window.location.hash) window.history.pushState(null, '', '/');
+        scrollToSection('beranda', window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
         return;
       }
 
