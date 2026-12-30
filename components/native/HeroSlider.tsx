@@ -34,6 +34,10 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
   const [reduced, setReduced] = useState(false);
   const [manualPlay, setManualPlay] = useState(false);
   const [visible, setVisible] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+  const [focused, setFocused] = useState(false);
+  const [loaded, setLoaded] = useState<number[]>([]);
+  const startY = useRef(0);
   const [cycle, setCycle] = useState(0);
   const startX = useRef<number | null>(null);
   const root = useRef<HTMLElement | null>(null);
@@ -55,26 +59,30 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
   useEffect(() => {
     setActive(old => slides.length ? Math.min(old, slides.length - 1) : 0);
   }, [slides.length]);
-  // Autoplay remains independent of cursor movement and button focus.
-  const autoPaused = paused || !visible || (reduced && !manualPlay);
+  useEffect(() => {
+    const update = () => setTabVisible(!document.hidden);
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
+  const autoPaused = paused || focused || !visible || !tabVisible || (reduced && !manualPlay);
   useEffect(() => {
     if (slides.length < 2 || autoPaused) return;
-    let timer: number | undefined;
-    const run = () => {
-      if (timer !== undefined) window.clearInterval(timer);
-      timer = document.hidden ? undefined : window.setInterval(() => {
-        setActive(n => (n + 1) % slides.length);
-        setCycle(n => n + 1);
-      }, INTERVAL_MS);
-    };
-    run();
-    document.addEventListener('visibilitychange', run);
-    return () => {
-      if (timer !== undefined) window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', run);
-    };
-  // Restart the 3-second countdown after a manual indicator/swipe selection.
+    const timer = window.setTimeout(() => {
+      setActive(n => (n + 1) % slides.length);
+      setCycle(n => n + 1);
+    }, INTERVAL_MS);
+    return () => window.clearTimeout(timer);
   }, [slides.length, autoPaused, cycle]);
+  const position = (index: number) => {
+    if (index === active) return 'center';
+    if (index === (active + 1) % slides.length) return 'right';
+    if (index === (active - 1 + slides.length) % slides.length) return 'left';
+    return 'hidden';
+  };
+  useEffect(() => {
+    setLoaded(old => Array.from(new Set([...old, ...slides.map((_, i) => i).filter(i => i === active || i === (active + 1) % slides.length || i === (active - 1 + slides.length) % slides.length)])));
+  }, [active, slides]);
 
   const moveTo = (index: number) => {
     if (!slides.length) return;
@@ -88,6 +96,7 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
   const description = generic ? copy.summary : selected?.subtitle || copy.summary;
   const link = safeLink(selected?.link || '', copy.link);
   const canAuto = !autoPaused;
+  const userPaused = paused || (reduced && !manualPlay);
   const togglePlay = () => {
     setCycle(value => value + 1);
     if (reduced && !manualPlay) { setManualPlay(true); setPaused(false); return; }
@@ -95,26 +104,27 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
   };
 
   return (
-    <section ref={root} className="etos-signature-hero" id="beranda" aria-label="Sorotan ETOS ID Palu"
-      onTouchStart={event => { startX.current = event.touches[0]?.clientX ?? null; }}
+    <section ref={root} className="etos-signature-hero" aria-label="Sorotan ETOS ID Palu" aria-roledescription="carousel"
+      onFocusCapture={event => { if ((event.target as HTMLElement).closest(".etos-signature-dynamic")) setFocused(true); }}
+      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); else if (!(event.relatedTarget as HTMLElement)?.closest(".etos-signature-dynamic")) setFocused(false); }}
+      onTouchStart={event => { startX.current = event.touches[0]?.clientX ?? null; startY.current = event.touches[0]?.clientY ?? 0; }}
       onTouchEnd={event => {
         if (startX.current === null || slides.length < 2) return;
         const delta = (event.changedTouches[0]?.clientX ?? startX.current) - startX.current;
         startX.current = null;
-        if (Math.abs(delta) > 62) moveTo(active + (delta < 0 ? 1 : -1));
+        if (Math.abs(delta) > 62 && Math.abs(delta) > Math.abs((event.changedTouches[0]?.clientY ?? startY.current) - startY.current)) moveTo(active + (delta < 0 ? 1 : -1));
       }}>
       <div className="etos-signature-stage">
         <div className="etos-signature-visual" aria-hidden="true">
-          {slides.map((slide, index) => (
-            <div key={slide.id} className={`etos-signature-visual-slide${index === active ? ' is-current' : ''}`}
-              style={{ opacity: index === active ? 1 : 0, pointerEvents: 'none' }}>
-              <img className="etos-signature-image-ambient" src={slide.photo} alt=""
-                style={{ objectPosition: slide.photoPosition || '50% 50%' }} loading="eager" decoding="async"/>
-              <img className={`etos-signature-image-main${slide.displayMode === 'cover' ? ' is-cover' : ''}`}
-                src={slide.photo} alt="" style={{ objectPosition: slide.photoPosition || '50% 50%' }}
-                loading="eager" fetchPriority={index === 0 ? 'high' : 'low'} decoding="async"/>
-            </div>
-          ))}
+          {slides.map((slide, index) => {
+            const slot = position(index);
+            if (slot === 'hidden' && !loaded.includes(index)) return null;
+            return <div key={slide.id} className="etos-signature-photo" data-slot={slot}>
+              <img src={slide.photo} alt="" style={{ objectPosition: slide.photoPosition || '50% 50%', objectFit: slot === 'center' && slide.displayMode === 'full-frame' ? 'contain' : 'cover' }}
+                loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'low'} decoding="async"
+                onError={event => { event.currentTarget.style.visibility = 'hidden'; }}/>
+            </div>;
+          })}
           <div className="etos-signature-feather"/>
         </div>
         <div className="etos-signature-content">
@@ -141,9 +151,9 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
             </button>)}
           </div>
           <button type="button" onClick={togglePlay} className="etos-signature-pause"
-            aria-label={!canAuto ? 'Jalankan slide otomatis' : 'Jeda slide otomatis'}
-            aria-pressed={!canAuto} title={!canAuto ? 'Putar slide' : 'Jeda slide'}>
-            <span aria-hidden="true">{!canAuto ? '▶' : 'Ⅱ'}</span>
+            aria-label={userPaused ? 'Jalankan slide otomatis' : 'Jeda slide otomatis'}
+            aria-pressed={userPaused} title={userPaused ? 'Putar slide' : 'Jeda slide'}>
+            <span aria-hidden="true">{userPaused ? '▶' : 'Ⅱ'}</span>
           </button>
         </nav> : null}
       </div>
