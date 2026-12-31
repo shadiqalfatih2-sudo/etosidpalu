@@ -42,9 +42,9 @@ export function MobileMenu() {
         <a href="/#tentang" data-etos-section-target="tentang" onClick={closeMenu}>Tentang</a>
         <a href="/#program" data-etos-section-target="program" onClick={closeMenu}>Program</a>
         <a href="/#awardee" data-etos-section-target="awardee" onClick={closeMenu}>Awardee</a>
-        <a href="/#publikasi" data-etos-section-target="publikasi" onClick={closeMenu}>Berita &amp; Opini</a>
-        <Link href="/kirim-tulisan" onClick={closeMenu}>Kirim Tulisan</Link>
-        <Link href="/admin" onClick={closeMenu}>Admin</Link>
+        <a href="/#publikasi" data-etos-section-target="publikasi" onClick={closeMenu}>Publikasi</a>
+        <Link href="/admin" className="etos-mobile-admin" onClick={closeMenu}>Admin</Link>
+        <Link href="/kirim-tulisan" className="etos-mobile-cta" onClick={closeMenu}>Kirim Tulisan</Link>
       </nav>
     </details>
   );

@@ -211,7 +211,6 @@ export function Footer() {
         <strong>Terhubung</strong>
         <div className={styles.footerLinks}>
           <Link href="/kirim-tulisan">Kirim Tulisan</Link>
-          <Link href="/cerita-dampak">Cerita Dampak</Link>
           <a href="https://www.instagram.com/etosidpalu/" target="_blank" rel="noreferrer">Instagram</a>
           <Link href="/admin">Admin</Link>
         </div>

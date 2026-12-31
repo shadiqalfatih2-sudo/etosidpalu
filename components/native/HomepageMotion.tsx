@@ -16,13 +16,31 @@ export function HomepageMotion() {
         const children = Array.from(group.querySelectorAll<HTMLElement>(':scope > [data-etos-reveal]'));
         children.forEach((child, index) => {
           const base = Number(child.dataset.etosDelay || 0);
-          child.style.setProperty('--etos-reveal-delay', `${base + index * 55}ms`);
+          child.style.setProperty('--etos-reveal-delay', `${base + Math.min(index, 4) * 32}ms`);
         });
       });
     };
 
+    const sectionIds = ['beranda', 'tentang', 'program', 'awardee', 'publikasi'];
+    const syncActiveNav = () => {
+      const offset = 130;
+      let current = 'beranda';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        if (top <= offset) current = id;
+      }
+      document.querySelectorAll<HTMLAnchorElement>('[data-etos-section-target]').forEach((link) => {
+        link.classList.toggle('is-active', link.dataset.etosSectionTarget === current);
+      });
+    };
+
     applyStagger();
-    const syncHeader = () => root.classList.toggle('etos-page-scrolled', window.scrollY > 16);
+    const syncHeader = () => {
+      root.classList.toggle('etos-page-scrolled', window.scrollY > 16);
+      syncActiveNav();
+    };
     syncHeader();
     window.addEventListener('scroll', syncHeader, { passive: true });
     const initialItems = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
@@ -63,8 +81,8 @@ export function HomepageMotion() {
       },
       {
         root: null,
-        rootMargin: '0px 0px -6% 0px',
-        threshold: 0.08,
+        rootMargin: '0px 0px 4% 0px',
+        threshold: 0.02,
       },
     );
 

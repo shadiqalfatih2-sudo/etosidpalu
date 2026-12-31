@@ -311,22 +311,22 @@
 .etos-motion-ready .native-home-2026 [data-etos-reveal] {
   opacity: 0 !important;
   filter: none !important;
-  transform: translate3d(0, 20px, 0) scale(.992) !important;
+  transform: translate3d(0, 12px, 0) scale(.996) !important;
   transform-origin: center bottom;
   transition:
-    opacity 620ms cubic-bezier(.22,.7,.22,1),
-    transform 760ms cubic-bezier(.16,.76,.24,1) !important;
+    opacity 320ms cubic-bezier(.22,.7,.22,1),
+    transform 380ms cubic-bezier(.16,.76,.24,1) !important;
   transition-delay: var(--etos-reveal-delay, 0ms) !important;
   will-change: opacity, transform;
 }
 
 .etos-motion-ready .native-home-2026 [data-etos-reveal='soft'] {
-  transform: translate3d(0, 14px, 0) scale(.996) !important;
+  transform: translate3d(0, 10px, 0) scale(.998) !important;
 }
 
 .etos-motion-ready .native-home-2026 [data-etos-reveal='media'] {
-  transform: translate3d(0, 22px, 0) scale(.982) !important;
-  transition-duration: 680ms, 860ms !important;
+  transform: translate3d(0, 14px, 0) scale(.99) !important;
+  transition-duration: 360ms, 420ms !important;
 }
 
 .etos-motion-ready .native-home-2026 [data-etos-reveal].is-revealed {
@@ -381,16 +381,16 @@
 
   .native-home-2026 .etos-site-header .etos-tagline {
     display: block !important;
-    max-width: 84px !important;
+    max-width: none !important;
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
     color: #43584e !important;
-    font-size: 9px !important;
-    line-height: 1.23 !important;
+    font-size: 8.5px !important;
+    line-height: 1.2 !important;
     font-weight: 760 !important;
     letter-spacing: -.005em !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
   }
 
   .native-home-2026 .etos-site-header .etos-header-primary,
@@ -475,10 +475,10 @@
     gap: 6px !important;
     border: 1px solid rgba(31,81,61,.11) !important;
     border-radius: 18px !important;
-    background: rgba(255,255,255,.985) !important;
+    background: rgba(255,255,255,.94) !important;
     box-shadow: 0 22px 54px rgba(15,47,35,.13) !important;
-    backdrop-filter: blur(18px) saturate(112%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(112%) !important;
+    backdrop-filter: blur(18px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(130%) !important;
     animation: etos-mobile-menu-in 220ms cubic-bezier(.22,.7,.22,1) both !important;
   }
 
@@ -499,7 +499,18 @@
     text-transform: none !important;
   }
 
-  .native-home-2026 .etos-mobile-menu-panel a:last-child {
+  .native-home-2026 .etos-mobile-menu-panel a.is-active {
+    background: #e6f1ea !important;
+    color: #174934 !important;
+  }
+
+  .native-home-2026 .etos-mobile-menu-panel a.etos-mobile-admin {
+    border: 1px solid rgba(31,107,80,.18) !important;
+    background: #fff !important;
+    color: #214f3d !important;
+  }
+
+  .native-home-2026 .etos-mobile-menu-panel a.etos-mobile-cta {
     grid-column: 1 / -1 !important;
     justify-content: center !important;
     background: #1f6b50 !important;

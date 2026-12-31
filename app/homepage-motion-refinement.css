@@ -1,13 +1,26 @@
 /* Scoped refinements for the current public homepage. */
+#tentang,
+#program,
+#awardee,
+#publikasi,
+#mitra-program {
+  scroll-margin-top: 96px;
+}
 .native-home-2026 .etos-site-header {
-  background: rgba(247,250,245,.76)!important;
-  backdrop-filter: blur(14px) saturate(125%)!important;
-  -webkit-backdrop-filter: blur(14px) saturate(125%)!important;
+  background: rgba(247,250,245,.72)!important;
+  backdrop-filter: blur(16px) saturate(135%)!important;
+  -webkit-backdrop-filter: blur(16px) saturate(135%)!important;
   transition: background .25s ease,box-shadow .25s ease;
 }
 .etos-page-scrolled .native-home-2026 .etos-site-header {
-  background: rgba(255,255,255,.96)!important;
-  box-shadow: 0 6px 20px rgba(24,69,47,.08)!important;
+  background: rgba(255,255,255,.82)!important;
+  backdrop-filter: blur(18px) saturate(145%)!important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%)!important;
+  box-shadow: 0 6px 24px rgba(24,69,47,.08)!important;
+}
+.etos-site-header .etos-desktop-nav a.is-active {
+  color: #174934!important;
+  background-size: 100% 1.5px!important;
 }
 .native-home-2026 :is(.etos-program-editorial-card,.etos-home-awardee-card,.etos-publication-card) { min-width: 0; }
 .native-home-2026 :is(.etos-program-editorial-card,.etos-home-awardee-card,.etos-publication-card) h3 { overflow-wrap: anywhere; }

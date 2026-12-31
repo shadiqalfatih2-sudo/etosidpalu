@@ -1,22 +1,41 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 /**
  * ETOS Living Cursor.
  * Decorative follower only: native pointer, selection, scrolling, clicks and
- * keyboard behavior are never replaced. Intentionally excluded from the admin.
+ * keyboard behavior are never replaced. Intentionally excluded from the admin
+ * and touch/coarse-pointer devices.
  */
 export function LivingCursor() {
   const pathname = usePathname();
   const ringRef = useRef<HTMLSpanElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
+  const [enabled, setEnabled] = useState(false);
   const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/') ||
     pathname.startsWith('/native-preview/admin');
 
   useEffect(() => {
-    if (isAdmin) return;
+    if (isAdmin) {
+      setEnabled(false);
+      return;
+    }
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setEnabled(finePointer.matches && !reducedMotion.matches);
+    sync();
+    finePointer.addEventListener('change', sync);
+    reducedMotion.addEventListener('change', sync);
+    return () => {
+      finePointer.removeEventListener('change', sync);
+      reducedMotion.removeEventListener('change', sync);
+    };
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (isAdmin || !enabled) return;
     const ring = ringRef.current;
     const dot = dotRef.current;
     if (!ring || !dot) return;
@@ -116,6 +135,9 @@ export function LivingCursor() {
       if (!following) { following = true; raf = window.requestAnimationFrame(draw); }
     };
 
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') hide();
+    };
     const onLeave = (event: PointerEvent) => {
       if (event.relatedTarget === null) hide();
     };
@@ -124,6 +146,7 @@ export function LivingCursor() {
     const onChange = () => hide();
 
     document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerdown', onDown, { passive: true });
     document.addEventListener('pointerout', onLeave, { passive: true });
     window.addEventListener('blur', onBlur);
     document.addEventListener('visibilitychange', onVisibility);
@@ -133,15 +156,16 @@ export function LivingCursor() {
     return () => {
       hide();
       document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('pointerout', onLeave);
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onVisibility);
       finePointer.removeEventListener('change', onChange);
       reducedMotion.removeEventListener('change', onChange);
     };
-  }, [isAdmin, pathname]);
+  }, [isAdmin, enabled, pathname]);
 
-  if (isAdmin) return null;
+  if (isAdmin || !enabled) return null;
   return (
     <div className="etos-living-cursor-layer" aria-hidden="true">
       <span ref={ringRef} className="etos-living-cursor-ring" />

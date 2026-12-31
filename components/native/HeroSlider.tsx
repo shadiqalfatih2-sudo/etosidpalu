@@ -36,7 +36,10 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
   const [visible, setVisible] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const [focused, setFocused] = useState(false);
-  const [loaded, setLoaded] = useState<number[]>([]);
+  const [loaded, setLoaded] = useState<number[]>(() => {
+    if (!slides.length) return [];
+    return Array.from(new Set([0, 1 % slides.length, (slides.length - 1) % slides.length]));
+  });
   const startY = useRef(0);
   const [cycle, setCycle] = useState(0);
   const startX = useRef<number | null>(null);
@@ -81,8 +84,9 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
     return 'hidden';
   };
   useEffect(() => {
-    setLoaded(old => Array.from(new Set([...old, ...slides.map((_, i) => i).filter(i => i === active || i === (active + 1) % slides.length || i === (active - 1 + slides.length) % slides.length)])));
-  }, [active, slides]);
+    if (!slides.length) return;
+    setLoaded(old => Array.from(new Set([...old, active, (active + 1) % slides.length, (active - 1 + slides.length) % slides.length])));
+  }, [active, slides.length]);
 
   const moveTo = (index: number) => {
     if (!slides.length) return;
@@ -120,8 +124,8 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
             const slot = position(index);
             if (slot === 'hidden' && !loaded.includes(index)) return null;
             return <div key={slide.id} className="etos-signature-photo" data-slot={slot}>
-              <img src={slide.photo} alt="" style={{ objectPosition: slide.photoPosition || '50% 50%', objectFit: slot === 'center' && slide.displayMode === 'full-frame' ? 'contain' : 'cover' }}
-                loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'low'} decoding="async"
+              <img src={slide.photo} alt="" style={{ objectPosition: slide.photoPosition || '50% 50%', objectFit: 'cover' }}
+                loading={slot !== 'hidden' ? 'eager' : 'lazy'} fetchPriority={slot === 'center' ? 'high' : 'auto'} decoding="async"
                 onError={event => { event.currentTarget.style.visibility = 'hidden'; }}/>
             </div>;
           })}
