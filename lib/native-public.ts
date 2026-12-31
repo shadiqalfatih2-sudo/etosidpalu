@@ -103,8 +103,15 @@ function publicationDate(row: Record<string, unknown>) {
   return String(row.published_at || row.created_at || '');
 }
 
+function compactExcerpt(value: string, limit = 160) {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= limit) return text;
+  const trimmed = text.slice(0, limit + 1).replace(/\s+\S*$/, '').trim();
+  return `${trimmed || text.slice(0, limit).trim()}…`;
+}
+
 function mapNews(row: Record<string, any>, full = false): NativePublication | NativePublicationDetail {
-  const excerpt = stripHtml(row.content_html).slice(0, 180);
+  const excerpt = compactExcerpt(stripHtml(row.content_html), 160);
   const base: NativePublication = {
     id: String(row.id),
     kind: 'Berita',
@@ -125,7 +132,7 @@ function mapNews(row: Record<string, any>, full = false): NativePublication | Na
 }
 
 function mapArticle(row: Record<string, any>, full = false): NativePublication | NativePublicationDetail {
-  const excerpt = stripHtml(row.content_html).slice(0, 180);
+  const excerpt = compactExcerpt(stripHtml(row.content_html), 160);
   const base: NativePublication = {
     id: String(row.id),
     kind: 'Opini',

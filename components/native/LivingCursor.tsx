@@ -22,7 +22,7 @@ export function LivingCursor() {
       setEnabled(false);
       return;
     }
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const finePointer = window.matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => setEnabled(finePointer.matches && !reducedMotion.matches);
     sync();
@@ -40,7 +40,7 @@ export function LivingCursor() {
     const dot = dotRef.current;
     if (!ring || !dot) return;
 
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const finePointer = window.matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let active = false;
     let raf = 0;

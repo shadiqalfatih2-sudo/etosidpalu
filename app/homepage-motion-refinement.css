@@ -4,7 +4,7 @@
 #awardee,
 #publikasi,
 #mitra-program {
-  scroll-margin-top: 96px;
+  scroll-margin-top: 78px;
 }
 .native-home-2026 .etos-site-header {
   background: rgba(247,250,245,.72)!important;
@@ -28,6 +28,69 @@
 .native-home-2026 .etos-home-program-image { aspect-ratio: 16/10; height:auto!important; }
 .native-home-2026 .etos-home-awardee-image { aspect-ratio: 4/5; height:auto!important; }
 .native-home-2026 .etos-publication-image { aspect-ratio: 16/10; height:auto!important; }
+
+/* Phase 2: unified editorial serif headings & consistent card/section alignment */
+.native-home-2026 :is(#tentang, #mitra-program, #program, #awardee, #publikasi, .etos-story-section, .etos-cta-section) h2 {
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -.03em !important;
+  line-height: 1.12 !important;
+}
+.native-home-2026 .etos-partner-meta {
+  text-align: left !important;
+  align-items: flex-start !important;
+  justify-items: start !important;
+}
+.native-home-2026 .etos-partner-meta a {
+  margin-left: 0 !important;
+}
+.native-home-2026 .etos-program-editorial-card {
+  display: flex !important;
+  flex-direction: column !important;
+}
+.native-home-2026 .etos-program-editorial-body {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+}
+.native-home-2026 .etos-program-editorial-body h3 {
+  min-height: 2.55em;
+}
+.native-home-2026 .etos-program-editorial-link {
+  margin-top: auto !important;
+  padding-top: 8px;
+}
+.native-home-2026 .etos-home-awardee-card {
+  background: #fff !important;
+  border: 1px solid #e1eae3 !important;
+  border-radius: 16px !important;
+  padding: 12px 12px 16px !important;
+  box-shadow: 0 8px 24px rgba(23, 61, 44, .04) !important;
+}
+.native-home-2026 .etos-publication-body p {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+.etos-footer-2026 > div:last-child {
+  width: 100% !important;
+  justify-self: stretch !important;
+}
+@media (max-width: 767px) {
+  .etos-living-cursor-layer { display: none !important; }
+  .native-home-2026 .etos-program-editorial-card {
+    grid-template-columns: 1fr !important;
+  }
+  .native-home-2026 .etos-program-editorial-body h3 {
+    min-height: 0;
+  }
+  .native-home-2026 .etos-home-awardee-card {
+    padding: 9px 9px 13px !important;
+    border-radius: 13px !important;
+  }
+}
+
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
  .native-home-2026 :is(.etos-program-editorial-card,.etos-home-awardee-card,.etos-publication-card).is-revealed:hover { transform:translateY(-3px)!important; }
 }

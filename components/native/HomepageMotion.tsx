@@ -23,7 +23,7 @@ export function HomepageMotion() {
 
     const sectionIds = ['beranda', 'tentang', 'program', 'awardee', 'publikasi'];
     const syncActiveNav = () => {
-      const offset = 130;
+      const offset = Math.max(195, Math.round(window.innerHeight * 0.24));
       let current = 'beranda';
       for (const id of sectionIds) {
         const el = document.getElementById(id);
