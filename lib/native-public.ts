@@ -152,14 +152,29 @@ function mapArticle(row: Record<string, any>, full = false): NativePublication |
   };
 }
 
+async function withRetry<T>(fn: () => Promise<T>, attempts = 2): Promise<T> {
+  let lastError: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      if (i < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
+  throw lastError;
+}
+
 // Cache each successful query independently; failed reads never enter this cache.
 const cachedHomeRows = unstable_cache(
   async (table: string, columns: string, order: string, ascending = true, approved = false) => {
-    let query = supabaseServer().from(table).select(columns).order(order, { ascending });
-    if (approved) query = query.eq('status', 'Approved');
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data || []) as unknown as Record<string, any>[];
+    return withRetry(async () => {
+      let query = supabaseServer().from(table).select(columns).order(order, { ascending });
+      if (approved) query = query.eq('status', 'Approved');
+      const { data, error } = await query;
+      if (error) throw error;
+      return (data || []) as unknown as Record<string, any>[];
+    });
   },
   ['native-home-rows-v1'],
   { revalidate: 300, tags: ['public-home'] },
@@ -274,11 +289,12 @@ const getNativePublicationDetailCached = unstable_cache(
       ? 'id,title,slug,content_html,thumbnail_url,published_at,created_at,status'
       : 'id,title,slug,content_html,thumbnail_url,published_at,created_at,status,author_name,activity';
 
-    const detailQuery = db.from(table).select(detailColumns).eq('slug', slug).maybeSingle();
-    let relatedQuery = db.from(table).select(relatedColumns).neq('slug', slug).order('published_at', { ascending: false }).limit(8);
-    if (kind === 'opini') relatedQuery = relatedQuery.eq('status', 'Approved');
-
-    const [detailResult, relatedResult] = await Promise.all([detailQuery, relatedQuery]);
+    const [detailResult, relatedResult] = await withRetry(() => {
+      const detailQuery = db.from(table).select(detailColumns).eq('slug', slug).maybeSingle();
+      let relatedQuery = db.from(table).select(relatedColumns).neq('slug', slug).order('published_at', { ascending: false }).limit(8);
+      if (kind === 'opini') relatedQuery = relatedQuery.eq('status', 'Approved');
+      return Promise.all([detailQuery, relatedQuery]);
+    });
     if (detailResult.error) throw detailResult.error;
     if (relatedResult.error) throw relatedResult.error;
 

@@ -280,6 +280,7 @@
   -webkit-box-orient: vertical !important;
   overflow: hidden !important;
 }
+.native-home-2026 .etos-footer-2026 > div:last-child,
 .etos-footer-2026 > div:last-child {
   grid-column: 1 / -1 !important;
   width: 100% !important;
