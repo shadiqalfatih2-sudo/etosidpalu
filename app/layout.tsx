@@ -22,10 +22,7 @@ import './final-edge-polish-2026.css';
 import './final-drawer-partner-fix-2026.css';
 // Final interaction architecture: native dialogs, reliable slider, portrait header, reveal motion.
 import './final-interaction-rebuild-2026.css';
-// Last layer: ETOS public cursor and editorial hover. Admin stays unaffected.
-import './etos-living-interaction.css';
-// Four About ETOS cards: smooth pointer-origin interaction (last cascade layer).
-import './etos-living-interaction-v2.css';
+// Consolidated living interaction + motion/layout refinements.
 import './homepage-motion-refinement.css';
 
 export const metadata: Metadata = {

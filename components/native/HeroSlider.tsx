@@ -30,9 +30,7 @@ function actionText(link: string) {
 export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
   const slides = useMemo(() => heroes.filter(slide => Boolean(slide.photo)), [heroes]);
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [manualPlay, setManualPlay] = useState(false);
   const [visible, setVisible] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const [focused, setFocused] = useState(false);
@@ -68,7 +66,7 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
     document.addEventListener('visibilitychange', update);
     return () => document.removeEventListener('visibilitychange', update);
   }, []);
-  const autoPaused = paused || focused || !visible || !tabVisible || (reduced && !manualPlay);
+  const autoPaused = focused || !visible || !tabVisible || reduced;
   useEffect(() => {
     if (slides.length < 2 || autoPaused) return;
     const timer = window.setTimeout(() => {
@@ -99,13 +97,6 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
   const headline = generic ? selected?.subtitle || copy.title : selected.title;
   const description = generic ? copy.summary : selected?.subtitle || copy.summary;
   const link = safeLink(selected?.link || '', copy.link);
-  const canAuto = !autoPaused;
-  const userPaused = paused || (reduced && !manualPlay);
-  const togglePlay = () => {
-    setCycle(value => value + 1);
-    if (reduced && !manualPlay) { setManualPlay(true); setPaused(false); return; }
-    setPaused(value => !value);
-  };
 
   return (
     <section ref={root} className="etos-signature-hero" aria-label="Sorotan ETOS ID Palu" aria-roledescription="carousel"
@@ -142,24 +133,6 @@ export function HeroSlider({ heroes }: { heroes: NativeHero[] }) {
             </div>
           </div>
         </div>
-        {slides.length > 1 ? <nav className="etos-signature-nav" aria-label="Navigasi slide utama">
-          <div className="etos-signature-progress">
-            {slides.map((slide, index) => <button type="button" key={slide.id}
-              className={`etos-signature-progress-button${index === active ? ' is-current' : ''}`}
-              aria-label={`Tampilkan slide ${index + 1}`}
-              aria-current={index === active ? 'true' : undefined}
-              onClick={() => moveTo(index)}>
-              <span className="etos-signature-progress-line">
-                {index === active && canAuto ? <span key={cycle} className="etos-signature-progress-fill" style={{ animationDuration: `${INTERVAL_MS}ms` }} /> : null}
-              </span>
-            </button>)}
-          </div>
-          <button type="button" onClick={togglePlay} className="etos-signature-pause"
-            aria-label={userPaused ? 'Jalankan slide otomatis' : 'Jeda slide otomatis'}
-            aria-pressed={userPaused} title={userPaused ? 'Putar slide' : 'Jeda slide'}>
-            <span aria-hidden="true">{userPaused ? '▶' : 'Ⅱ'}</span>
-          </button>
-        </nav> : null}
       </div>
     </section>
   );
